@@ -205,3 +205,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# ExpertContentCoPilot local
+node_modules/
+frontend/dist/
+backend/.venv/
+backend/uploads/
+backend/expert_content.db
+backend/.env
