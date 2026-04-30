@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ecc_messenger" model="ir.actions.act_url">
+        <field name="name">Мессенджер</field>
+        <field name="url">/ecc/app</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_ecc_release" model="ir.actions.act_window">
+        <field name="name">Выпуски</field>
+        <field name="res_model">ecc.release</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ecc_material" model="ir.actions.act_window">
+        <field name="name">Материалы</field>
+        <field name="res_model">ecc.material</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ecc_content_version" model="ir.actions.act_window">
+        <field name="name">Версии контента</field>
+        <field name="res_model">ecc.content.version</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ecc_agent_trace" model="ir.actions.act_window">
+        <field name="name">Трассы агента</field>
+        <field name="res_model">ecc.agent.trace</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_ecc_root" name="Expert CoPilot" sequence="20" groups="group_ecc_user"/>
+
+    <menuitem id="menu_ecc_messenger" name="Мессенджер" parent="menu_ecc_root" action="action_ecc_messenger" sequence="5"/>
+
+    <menuitem id="menu_ecc_release" name="Выпуски (админ)" parent="menu_ecc_root" action="action_ecc_release" sequence="10"/>
+
+    <menuitem id="menu_ecc_material" name="Материалы" parent="menu_ecc_root" action="action_ecc_material" sequence="20"/>
+
+    <menuitem id="menu_ecc_versions" name="Версии" parent="menu_ecc_root" action="action_ecc_content_version" sequence="30"/>
+
+    <menuitem id="menu_ecc_agent" name="Агент" parent="menu_ecc_root" action="action_ecc_agent_trace" sequence="40"/>
+</odoo>

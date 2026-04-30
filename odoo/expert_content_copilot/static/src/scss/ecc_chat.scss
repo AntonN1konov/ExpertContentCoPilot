@@ -1,0 +1,52 @@
+.o_form_view .ecc_chat_wrap {
+    border: 1px solid #d9dfe6;
+    border-radius: 14px;
+    background: #f4f6f8;
+    padding: 10px;
+}
+
+.o_form_view .ecc_chat_list .o_kanban_record {
+    margin-bottom: 8px;
+}
+
+.o_form_view .ecc_msg {
+    max-width: 78%;
+    border-radius: 14px;
+    padding: 10px 12px;
+    line-height: 1.35;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.o_form_view .ecc_msg_header {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-bottom: 4px;
+}
+
+.o_form_view .ecc_msg_user_wrap {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.o_form_view .ecc_msg_assistant_wrap,
+.o_form_view .ecc_msg_system_wrap {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.o_form_view .ecc_msg_user {
+    background: #d6f5c6;
+    color: #1f2937;
+}
+
+.o_form_view .ecc_msg_assistant {
+    background: #ffffff;
+    color: #111827;
+}
+
+.o_form_view .ecc_msg_system {
+    background: #e5e7eb;
+    color: #374151;
+}

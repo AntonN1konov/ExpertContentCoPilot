@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ecc_release_user,access_ecc_release_user,model_ecc_release,group_ecc_user,1,1,1,1
+access_ecc_material_user,access_ecc_material_user,model_ecc_material,group_ecc_user,1,1,1,1
+access_ecc_content_version_user,access_ecc_content_version_user,model_ecc_content_version,group_ecc_user,1,1,1,1
+access_ecc_rag_chunk_user,access_ecc_rag_chunk_user,model_ecc_rag_chunk,group_ecc_user,1,1,1,1
+access_ecc_agent_trace_user,access_ecc_agent_trace_user,model_ecc_agent_trace,group_ecc_user,1,1,1,1
+access_ecc_agent_step_user,access_ecc_agent_step_user,model_ecc_agent_step,group_ecc_user,1,1,1,1
+access_ecc_chat_message_user,access_ecc_chat_message_user,model_ecc_chat_message,group_ecc_user,1,1,1,1
+access_ecc_release_admin,access_ecc_release_admin,model_ecc_release,base.group_system,1,1,1,1
+access_ecc_material_admin,access_ecc_material_admin,model_ecc_material,base.group_system,1,1,1,1
+access_ecc_content_version_admin,access_ecc_content_version_admin,model_ecc_content_version,base.group_system,1,1,1,1
+access_ecc_rag_chunk_admin,access_ecc_rag_chunk_admin,model_ecc_rag_chunk,base.group_system,1,1,1,1
+access_ecc_agent_trace_admin,access_ecc_agent_trace_admin,model_ecc_agent_trace,base.group_system,1,1,1,1
+access_ecc_agent_step_admin,access_ecc_agent_step_admin,model_ecc_agent_step,base.group_system,1,1,1,1
+access_ecc_chat_message_admin,access_ecc_chat_message_admin,model_ecc_chat_message,base.group_system,1,1,1,1

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_rag_chunk_tree" model="ir.ui.view">
+        <field name="name">ecc.rag.chunk.tree</field>
+        <field name="model">ecc.rag.chunk</field>
+        <field name="arch" type="xml">
+            <tree string="RAG-чанки">
+                <field name="release_id"/>
+                <field name="material_id"/>
+                <field name="sequence"/>
+                <field name="chunk_text"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

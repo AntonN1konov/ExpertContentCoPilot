@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_agent_trace_tree" model="ir.ui.view">
+        <field name="name">ecc.agent.trace.tree</field>
+        <field name="model">ecc.agent.trace</field>
+        <field name="arch" type="xml">
+            <tree string="Трассы агента">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="release_id"/>
+                <field name="state"/>
+                <field name="duration_ms"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ecc_agent_trace_form" model="ir.ui.view">
+        <field name="name">ecc.agent.trace.form</field>
+        <field name="model">ecc.agent.trace</field>
+        <field name="arch" type="xml">
+            <form string="Трасса агента">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="release_id"/>
+                        <field name="user_id"/>
+                        <field name="state"/>
+                        <field name="duration_ms"/>
+                    </group>
+                    <group>
+                        <field name="query" colspan="2"/>
+                        <field name="final_answer" colspan="2" widget="text"/>
+                    </group>
+                    <notebook>
+                        <page string="Шаги">
+                            <field name="step_ids">
+                                <tree>
+                                    <field name="sequence"/>
+                                    <field name="step_type"/>
+                                    <field name="title"/>
+                                </tree>
+                                <form>
+                                    <field name="step_type"/>
+                                    <field name="title"/>
+                                    <field name="detail" widget="text"/>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

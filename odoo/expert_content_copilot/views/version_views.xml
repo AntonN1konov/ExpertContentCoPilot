@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_content_version_tree" model="ir.ui.view">
+        <field name="name">ecc.content.version.tree</field>
+        <field name="model">ecc.content.version</field>
+        <field name="arch" type="xml">
+            <tree string="Версии контента">
+                <field name="create_date"/>
+                <field name="material_id"/>
+                <field name="label"/>
+                <field name="create_uid"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ecc_content_version_form" model="ir.ui.view">
+        <field name="name">ecc.content.version.form</field>
+        <field name="model">ecc.content.version</field>
+        <field name="arch" type="xml">
+            <form string="Версия">
+                <header>
+                    <button name="action_restore" type="object" string="Восстановить в материал" class="btn-primary" confirm="Перезаписать текущий материал из этой версии?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="material_id"/>
+                        <field name="release_id" readonly="1"/>
+                        <field name="label"/>
+                    </group>
+                    <field name="snapshot_json" widget="text"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_material_tree" model="ir.ui.view">
+        <field name="name">ecc.material.tree</field>
+        <field name="model">ecc.material</field>
+        <field name="arch" type="xml">
+            <tree string="Материалы">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="material_type"/>
+                <field name="release_id"/>
+                <field name="version_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ecc_material_form" model="ir.ui.view">
+        <field name="name">ecc.material.form</field>
+        <field name="model">ecc.material</field>
+        <field name="arch" type="xml">
+            <form string="Материал">
+                <header>
+                    <button name="action_create_version" type="object" string="Зафиксировать версию" class="btn-primary"/>
+                    <button name="action_reindex_rag" type="object" string="Переиндексировать RAG" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="release_id"/>
+                        <field name="material_type"/>
+                    </group>
+                    <group>
+                        <field name="link_url" invisible="material_type != 'link'" required="material_type == 'link'"/>
+                        <field name="note_text" invisible="material_type != 'note'" required="material_type == 'note'"/>
+                        <field name="attachment_id" invisible="material_type != 'file'" required="material_type == 'file'"/>
+                    </group>
+                    <notebook>
+                        <page string="Версии">
+                            <field name="version_ids" context="{'default_material_id': active_id}">
+                                <tree>
+                                    <field name="create_date"/>
+                                    <field name="label"/>
+                                    <field name="create_uid"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="RAG-чанки">
+                            <field name="chunk_ids" readonly="1">
+                                <tree>
+                                    <field name="sequence"/>
+                                    <field name="chunk_text"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Обсуждение">
+                            <field name="message_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

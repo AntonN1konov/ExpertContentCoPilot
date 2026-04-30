@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_ecc_user" model="res.groups">
+        <field name="name">Expert CoPilot / Пользователь</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_release_owner" model="ir.rule">
+        <field name="name">ECC: выпуски только владельца</field>
+        <field name="model_id" ref="model_ecc_release"/>
+        <field name="domain_force">[("user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_material_owner" model="ir.rule">
+        <field name="name">ECC: материалы по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_material"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_version_owner" model="ir.rule">
+        <field name="name">ECC: версии по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_content_version"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_rag_owner" model="ir.rule">
+        <field name="name">ECC: RAG-чанки по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_rag_chunk"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_trace_owner" model="ir.rule">
+        <field name="name">ECC: трассы агента по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_agent_trace"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_step_owner" model="ir.rule">
+        <field name="name">ECC: шаги агента по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_agent_step"/>
+        <field name="domain_force">[("trace_id.release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <record id="rule_ecc_chat_owner" model="ir.rule">
+        <field name="name">ECC: сообщения чата по владельцу выпуска</field>
+        <field name="model_id" ref="model_ecc_chat_message"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_release_tree" model="ir.ui.view">
+        <field name="name">ecc.release.tree</field>
+        <field name="model">ecc.release</field>
+        <field name="arch" type="xml">
+            <tree string="Выпуски">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="material_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ecc_release_form" model="ir.ui.view">
+        <field name="name">ecc.release.form</field>
+        <field name="model">ecc.release</field>
+        <field name="arch" type="xml">
+            <form string="Выпуск">
+                <header>
+                    <button name="action_open_materials" type="object" string="Материалы" class="btn-primary"/>
+                    <button name="action_agent_demo" type="object" string="Демо агента" class="btn-secondary"/>
+                    <button name="action_send_chat_message" type="object" string="Отправить в чат" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_open_materials" icon="fa-folder-open">
+                            <field name="material_count" widget="statinfo" string="Материалы"/>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="user_id" groups="base.group_system"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group string="Чат с ассистентом">
+                        <div class="d-flex align-items-center gap-2 w-100">
+                            <field name="pending_prompt" placeholder="Сообщение..." nolabel="1"/>
+                            <button name="action_send_chat_message" type="object" string="Отправить" class="btn btn-primary"/>
+                        </div>
+                    </group>
+                    <div class="ecc_chat_wrap">
+                        <field name="chat_message_ids" readonly="1" nolabel="1" class="ecc_chat_list">
+                            <kanban create="false" delete="false" edit="false">
+                                <field name="role"/>
+                                <field name="content"/>
+                                <field name="create_date"/>
+                                <templates>
+                                    <t t-name="kanban-box">
+                                        <div t-attf-class="ecc_msg_#{record.role.raw_value}_wrap">
+                                            <div t-attf-class="ecc_msg ecc_msg_#{record.role.raw_value}">
+                                                <div class="ecc_msg_header">
+                                                    <strong t-esc="record.role.value"/>
+                                                    <span class="ms-2" t-esc="record.create_date.value"/>
+                                                </div>
+                                                <div t-esc="record.content.value"/>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </templates>
+                            </kanban>
+                        </field>
+                    </div>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+</odoo>
