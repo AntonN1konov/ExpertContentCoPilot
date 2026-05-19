@@ -1,15 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_ecc_material_search" model="ir.ui.view">
+        <field name="name">ecc.material.search</field>
+        <field name="model">ecc.material</field>
+        <field name="arch" type="xml">
+            <search string="Посты">
+                <field name="name" string="Название"/>
+                <field name="release_id" string="Кампания"/>
+                <filter string="Идеи" name="filter_idea"
+                        domain="[('status','=','idea')]"/>
+                <filter string="Черновики" name="filter_draft"
+                        domain="[('status','=','draft')]"/>
+                <filter string="Готовы к публикации" name="filter_ready"
+                        domain="[('status','=','ready')]"/>
+                <filter string="Опубликованы" name="filter_published"
+                        domain="[('status','=','published')]"/>
+                <group expand="0" string="Группировать по">
+                    <filter string="Кампания" name="group_release"
+                            context="{'group_by': 'release_id'}"/>
+                    <filter string="Статус" name="group_status"
+                            context="{'group_by': 'status'}"/>
+                </group>
+                <searchpanel>
+                    <field name="release_id" icon="fa-folder" string="Кампании"
+                           select="one"/>
+                    <field name="status" string="Статус" select="multi"
+                           icon="fa-tag"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ecc_material_kanban" model="ir.ui.view">
+        <field name="name">ecc.material.kanban</field>
+        <field name="model">ecc.material</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" quick_create="false"
+                    group_create="false" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="status"/>
+                <field name="release_id"/>
+                <field name="publish_date"/>
+                <field name="vk_wall_post_id"/>
+                <field name="material_type"/>
+                <field name="note_text"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong class="o_kanban_record_title text-truncate me-2">
+                                    <field name="name"/>
+                                </strong>
+                                <span t-if="record.vk_wall_post_id.value"
+                                      class="badge bg-primary flex-shrink-0">VK</span>
+                            </div>
+                            <div class="text-muted small mb-1">
+                                <i class="fa fa-folder-o me-1" title="Кампания"/>
+                                <field name="release_id"/>
+                            </div>
+                            <div class="text-muted small mb-1"
+                                 t-if="record.publish_date.value">
+                                <i class="fa fa-calendar me-1" title="Дата"/>
+                                <field name="publish_date"/>
+                            </div>
+                            <div class="text-muted small text-truncate"
+                                 t-if="record.note_text.value">
+                                <field name="note_text"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="view_ecc_material_tree" model="ir.ui.view">
         <field name="name">ecc.material.tree</field>
         <field name="model">ecc.material</field>
         <field name="arch" type="xml">
-            <tree string="Материалы">
+            <tree string="Посты">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="material_type"/>
+                <field name="status" widget="badge"
+                       decoration-info="status == 'idea'"
+                       decoration-warning="status == 'draft'"
+                       decoration-success="status == 'ready'"
+                       decoration-primary="status == 'published'"/>
+                <field name="publish_date"/>
+                <field name="vk_wall_post_id" string="ID поста VK" optional="hide"/>
                 <field name="release_id"/>
-                <field name="version_count"/>
             </tree>
         </field>
     </record>
@@ -18,25 +97,60 @@
         <field name="name">ecc.material.form</field>
         <field name="model">ecc.material</field>
         <field name="arch" type="xml">
-            <form string="Материал">
+            <form string="Пост">
                 <header>
-                    <button name="action_create_version" type="object" string="Зафиксировать версию" class="btn-primary"/>
-                    <button name="action_reindex_rag" type="object" string="Переиндексировать RAG" class="btn-secondary"/>
+                    <button name="action_publish_vk_community" type="object"
+                            string="Опубликовать в VK" class="btn-primary"/>
+                    <button name="action_create_version" type="object"
+                            string="Сохранить черновик" class="btn-secondary"
+                            title="Сохранить копию текста на случай отката (для опытных пользователей)"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="idea,draft,ready,published"/>
                 </header>
-                <sheet>
-                    <group>
-                        <field name="name"/>
+                <sheet class="ecc_material_sheet">
+                    <field name="material_type" invisible="1"/>
+                    <div class="oe_title mb-3">
+                        <label for="name" string="Заголовок"/>
+                        <h1>
+                            <field name="name" class="ecc_input_box"
+                                   placeholder="Например: Анонс весенней акции"/>
+                        </h1>
+                    </div>
+                    <div class="alert alert-light border mb-3" role="status">
+                        Напишите текст в большом поле ниже. При необходимости добавьте ссылку или картинку.
+                        Готово — нажмите <strong>Опубликовать в VK</strong> вверху.
+                    </div>
+                    <group string="Текст поста" class="ecc_field_block">
+                        <field name="note_text" nolabel="1" colspan="2"
+                               class="ecc_big_text"
+                               placeholder="Текст, который появится на стене сообщества VK..."/>
+                    </group>
+                    <group string="Ссылка и картинка" class="ecc_field_block">
+                        <field name="link_url" class="ecc_input_box"
+                               placeholder="https://... (необязательно)"/>
+                        <field name="attachment_id" string="Картинка к посту"/>
+                    </group>
+                    <group string="Публикация" class="ecc_field_block">
                         <field name="release_id"/>
-                        <field name="material_type"/>
+                        <field name="publish_date"/>
+                        <field name="vk_schedule_wall_publish"
+                               string="Отправить в VK в дату публикации (по расписанию)"/>
                     </group>
-                    <group>
-                        <field name="link_url" invisible="material_type != 'link'" required="material_type == 'link'"/>
-                        <field name="note_text" invisible="material_type != 'note'" required="material_type == 'note'"/>
-                        <field name="attachment_id" invisible="material_type != 'file'" required="material_type == 'file'"/>
+                    <group string="Уже опубликовано во VK"
+                           invisible="not vk_wall_post_id">
+                        <field name="vk_wall_url" readonly="1" widget="url"
+                               string="Ссылка на пост"/>
+                        <field name="vk_published_at" readonly="1"/>
+                        <field name="vk_publish_error" readonly="1"
+                               invisible="not vk_publish_error"/>
                     </group>
-                    <notebook>
-                        <page string="Версии">
-                            <field name="version_ids" context="{'default_material_id': active_id}">
+                    <notebook groups="base.group_system">
+                        <page string="История сохранённых версий">
+                            <p class="text-muted">
+                                Сюда попадают снимки поста после кнопки «Сохранить черновик».
+                                Обычным пользователям этот раздел не нужен.
+                            </p>
+                            <field name="version_ids">
                                 <tree>
                                     <field name="create_date"/>
                                     <field name="label"/>
@@ -44,7 +158,7 @@
                                 </tree>
                             </field>
                         </page>
-                        <page string="RAG-чанки">
+                        <page string="Контекст помощника">
                             <field name="chunk_ids" readonly="1">
                                 <tree>
                                     <field name="sequence"/>
@@ -52,11 +166,13 @@
                                 </tree>
                             </field>
                         </page>
-                        <page string="Обсуждение">
-                            <field name="message_ids"/>
-                        </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>

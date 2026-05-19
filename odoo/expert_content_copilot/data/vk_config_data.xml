@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ecc_vk_config_singleton" model="ecc.vk.config">
+        <field name="group_id">0</field>
+    </record>
+</odoo>

@@ -13,3 +13,6 @@ access_ecc_rag_chunk_admin,access_ecc_rag_chunk_admin,model_ecc_rag_chunk,base.g
 access_ecc_agent_trace_admin,access_ecc_agent_trace_admin,model_ecc_agent_trace,base.group_system,1,1,1,1
 access_ecc_agent_step_admin,access_ecc_agent_step_admin,model_ecc_agent_step,base.group_system,1,1,1,1
 access_ecc_chat_message_admin,access_ecc_chat_message_admin,model_ecc_chat_message,base.group_system,1,1,1,1
+access_ecc_vk_config_admin,access_ecc_vk_config_admin,model_ecc_vk_config,base.group_system,1,1,1,1
+access_ecc_resource_user,access_ecc_resource_user,model_ecc_resource,group_ecc_user,1,1,1,1
+access_ecc_resource_admin,access_ecc_resource_admin,model_ecc_resource,base.group_system,1,1,1,1

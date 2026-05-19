@@ -6,7 +6,7 @@ from odoo import fields, models
 
 class EccContentVersion(models.Model):
     _name = "ecc.content.version"
-    _description = "Версия материала (снимок состояния)"
+    _description = "Правка поста (снимок состояния)"
     _order = "create_date desc, id desc"
 
     material_id = fields.Many2one(
@@ -34,7 +34,7 @@ class EccContentVersion(models.Model):
             return {}
 
     def action_restore(self):
-        """Восстановить поля материала из снимка (осторожно: перезапись текущего)."""
+        """Восстановить поля поста из снимка (осторожно: перезапись текущего)."""
         for rec in self:
             data = rec.snapshot_dict()
             mat = rec.material_id
@@ -47,6 +47,7 @@ class EccContentVersion(models.Model):
                     "status": data.get("status") or mat.status,
                     "channel": data.get("channel", ""),
                     "publish_date": data.get("publish_date") or False,
+                    "vk_schedule_wall_publish": bool(data.get("vk_schedule_wall_publish")),
                 }
             )
             mat.action_reindex_rag()

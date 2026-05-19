@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_resource_tree" model="ir.ui.view">
+        <field name="name">ecc.resource.tree</field>
+        <field name="model">ecc.resource</field>
+        <field name="arch" type="xml">
+            <tree string="Ресурсы"
+                  decoration-info="resource_type == 'idea'"
+                  decoration-success="resource_type == 'text'"
+                  decoration-warning="resource_type == 'image'"
+                  decoration-primary="resource_type == 'document'">
+                <field name="resource_type" widget="badge"/>
+                <field name="name"/>
+                <field name="release_id"/>
+                <field name="attachment_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ecc_resource_form" model="ir.ui.view">
+        <field name="name">ecc.resource.form</field>
+        <field name="model">ecc.resource</field>
+        <field name="arch" type="xml">
+            <form string="Ресурс">
+                <sheet class="ecc_resource_sheet">
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" class="ecc_input_box"
+                                   placeholder="Название идеи или файла..."/>
+                        </h1>
+                    </div>
+                    <group string="Тип и файл" class="ecc_field_block">
+                        <field name="resource_type"/>
+                        <field name="release_id"/>
+                        <field name="attachment_id" string="Файл"
+                               invisible="resource_type not in ('image', 'document')"/>
+                    </group>
+                    <group string="Текст или идея" class="ecc_field_block"
+                           invisible="resource_type not in ('idea', 'text')">
+                        <field name="content" nolabel="1" colspan="2"
+                               class="ecc_big_text"
+                               placeholder="Запишите идею, заметку или черновик текста..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ecc_resource" model="ir.actions.act_window">
+        <field name="name">Ресурсы</field>
+        <field name="res_model">ecc.resource</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

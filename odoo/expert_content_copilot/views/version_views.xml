@@ -4,7 +4,7 @@
         <field name="name">ecc.content.version.tree</field>
         <field name="model">ecc.content.version</field>
         <field name="arch" type="xml">
-            <tree string="Версии контента">
+            <tree string="История правок">
                 <field name="create_date"/>
                 <field name="material_id"/>
                 <field name="label"/>
@@ -17,9 +17,9 @@
         <field name="name">ecc.content.version.form</field>
         <field name="model">ecc.content.version</field>
         <field name="arch" type="xml">
-            <form string="Версия">
+            <form string="Правка поста">
                 <header>
-                    <button name="action_restore" type="object" string="Восстановить в материал" class="btn-primary" confirm="Перезаписать текущий материал из этой версии?"/>
+                    <button name="action_restore" type="object" string="Восстановить в пост" class="btn-primary" confirm="Перезаписать текущий пост этой правкой?"/>
                 </header>
                 <sheet>
                     <group>

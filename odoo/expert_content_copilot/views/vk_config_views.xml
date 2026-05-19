@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ecc_vk_config_form" model="ir.ui.view">
+        <field name="name">ecc.vk.config.form</field>
+        <field name="model">ecc.vk.config</field>
+        <field name="arch" type="xml">
+            <form string="Подключение VK сообщества">
+                <sheet>
+                    <group>
+                        <field name="active"/>
+                        <field name="group_id" placeholder="Например 123456789"/>
+                        <field name="group_access_token" widget="password"/>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Бот-публикатор отправляет созданные в системе посты на стену сообщества (<code>wall.post</code>, <code>from_group=1</code>).
+                        Для текста нужен доступ <code>wall</code>; для картинки из поста — цепочка <code>photos.getWallUploadServer</code>, загрузка файла и <code>photos.saveWallPhoto</code> (нужно право загрузки фото в сообщество, обычно scope <code>photos</code>).
+                        Отложенная публикация: флаг «Запланировать отправку во VK» и дата публикации, обрабатывается задачей расписания каждые 15 минут.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ecc_vk_config" model="ir.actions.act_window">
+        <field name="name">Подключение VK сообщества</field>
+        <field name="res_model">ecc.vk.config</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="ecc_vk_config_singleton"/>
+        <field name="target">current</field>
+    </record>
+</odoo>

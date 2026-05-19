@@ -1,65 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ======================================================
+         Список кампаний
+    ====================================================== -->
     <record id="view_ecc_release_tree" model="ir.ui.view">
         <field name="name">ecc.release.tree</field>
         <field name="model">ecc.release</field>
         <field name="arch" type="xml">
-            <tree string="Выпуски">
+            <tree string="Кампании">
                 <field name="name"/>
-                <field name="user_id"/>
-                <field name="material_count"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="material_count" string="Постов"/>
             </tree>
         </field>
     </record>
 
+    <!-- ======================================================
+         Форма кампании — layout "редактор кода":
+         слева панель ресурсов (файлы/идеи/тексты/картинки),
+         по центру вкладки: Лента постов (канбан) | Помощник
+    ====================================================== -->
     <record id="view_ecc_release_form" model="ir.ui.view">
         <field name="name">ecc.release.form</field>
         <field name="model">ecc.release</field>
         <field name="arch" type="xml">
-            <form string="Выпуск">
+            <form string="Кампания">
                 <header>
-                    <button name="action_open_materials" type="object" string="Материалы" class="btn-primary"/>
-                    <button name="action_agent_demo" type="object" string="Демо агента" class="btn-secondary"/>
-                    <button name="action_send_chat_message" type="object" string="Отправить в чат" class="btn-primary"/>
+                    <button name="action_agent_demo" type="object"
+                            string="Тех. проверка помощника" class="btn-secondary"
+                            groups="base.group_system"/>
                 </header>
                 <sheet>
+                    <!-- Строка заголовка: название + счётчики -->
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" type="object" name="action_open_materials" icon="fa-folder-open">
-                            <field name="material_count" widget="statinfo" string="Материалы"/>
+                        <button class="oe_stat_button" type="object"
+                                name="action_open_materials" icon="fa-newspaper-o">
+                            <field name="material_count" widget="statinfo" string="Постов"/>
                         </button>
                     </div>
-                    <group>
-                        <field name="name"/>
-                        <field name="user_id" groups="base.group_system"/>
-                        <field name="company_id" groups="base.group_multi_company"/>
-                    </group>
-                    <group string="Чат с ассистентом">
-                        <div class="d-flex align-items-center gap-2 w-100">
-                            <field name="pending_prompt" placeholder="Сообщение..." nolabel="1"/>
-                            <button name="action_send_chat_message" type="object" string="Отправить" class="btn btn-primary"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Название кампании..."/>
+                        </h1>
+                        <div class="d-flex gap-3 align-items-center">
+                            <field name="user_id" widget="many2one_avatar_user"
+                                   groups="base.group_system" nolabel="1"/>
+                            <field name="company_id" nolabel="1"
+                                   groups="base.group_multi_company"/>
                         </div>
-                    </group>
-                    <div class="ecc_chat_wrap">
-                        <field name="chat_message_ids" readonly="1" nolabel="1" class="ecc_chat_list">
-                            <kanban create="false" delete="false" edit="false">
-                                <field name="role"/>
-                                <field name="content"/>
-                                <field name="create_date"/>
-                                <templates>
-                                    <t t-name="kanban-box">
-                                        <div t-attf-class="ecc_msg_#{record.role.raw_value}_wrap">
-                                            <div t-attf-class="ecc_msg ecc_msg_#{record.role.raw_value}">
-                                                <div class="ecc_msg_header">
-                                                    <strong t-esc="record.role.value"/>
-                                                    <span class="ms-2" t-esc="record.create_date.value"/>
-                                                </div>
-                                                <div t-esc="record.content.value"/>
-                                            </div>
+                    </div>
+
+                    <!-- Основной workspace: левая панель + рабочая область -->
+                    <div class="row g-0 mt-3 border rounded" style="min-height:520px;">
+
+                        <!-- ============ ЛЕВАЯ ПАНЕЛЬ: файловый эксплорер ============ -->
+                        <div class="col-12 col-md-3 bg-light border-end d-flex flex-column"
+                             style="min-height:520px; max-height:720px;">
+                            <div class="px-3 pt-3 pb-2 border-bottom d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold small text-uppercase text-muted">
+                                    Материалы
+                                </span>
+                                <span class="badge bg-secondary" title="Количество материалов">
+                                    <field name="resource_ids" invisible="1"/>
+                                </span>
+                            </div>
+                            <div class="flex-grow-1 overflow-auto p-2">
+                                <field name="resource_ids" nolabel="1"
+                                       context="{'default_release_id': id}">
+                                    <tree editable="bottom" string="Файлы и идеи"
+                                          decoration-info="resource_type == 'idea'"
+                                          decoration-success="resource_type == 'text'"
+                                          decoration-warning="resource_type == 'image'"
+                                          decoration-primary="resource_type == 'document'"
+                                          create="true" delete="true">
+                                        <field name="resource_type" widget="badge"
+                                               optional="show"/>
+                                        <field name="name" string="Название"/>
+                                        <field name="content" string="Текст" optional="show"
+                                               class="ecc_big_text"/>
+                                        <field name="attachment_id" string="Файл"
+                                               optional="hide"/>
+                                    </tree>
+                                </field>
+                            </div>
+                        </div>
+
+                        <!-- ============ РАБОЧАЯ ОБЛАСТЬ: вкладки ============ -->
+                        <div class="col-12 col-md-9 d-flex flex-column">
+                            <notebook class="flex-grow-1">
+
+                                <!-- Вкладка: Лента постов -->
+                                <page string="Лента постов" name="posts_feed">
+                                    <field name="material_ids" nolabel="1"
+                                           context="{'default_release_id': id}">
+                                        <kanban quick_create="false" group_create="false"
+                                                default_group_by="status"
+                                                class="o_kanban_small_column">
+                                            <field name="name"/>
+                                            <field name="status"/>
+                                            <field name="publish_date"/>
+                                            <field name="material_type"/>
+                                            <field name="vk_wall_post_id"/>
+                                            <field name="note_text"/>
+                                            <templates>
+                                                <t t-name="kanban-box">
+                                                    <div class="oe_kanban_card oe_kanban_global_click p-3">
+                                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                                            <strong class="o_kanban_record_title text-truncate me-2">
+                                                                <field name="name"/>
+                                                            </strong>
+                                                            <span t-if="record.vk_wall_post_id.value"
+                                                                  class="badge bg-primary flex-shrink-0">VK</span>
+                                                        </div>
+                                                        <div class="text-muted small mb-1" t-if="record.publish_date.value">
+                                                            <i class="fa fa-calendar me-1" title="Дата"/>
+                                                            <field name="publish_date"/>
+                                                        </div>
+                                                        <div class="text-muted small text-truncate" t-if="record.note_text.value">
+                                                            <field name="note_text"/>
+                                                        </div>
+                                                    </div>
+                                                </t>
+                                            </templates>
+                                        </kanban>
+                                    </field>
+                                </page>
+
+                                <!-- Вкладка: AI-помощник -->
+                                <page string="AI-помощник" name="ai_assistant">
+                                    <div class="p-3">
+                                        <div class="d-flex gap-2 mb-3">
+                                            <field name="pending_prompt"
+                                                   placeholder="Задайте вопрос помощнику..."
+                                                   nolabel="1" class="flex-grow-1 ecc_chat_prompt"/>
+                                            <button name="action_send_chat_message"
+                                                    type="object" string="Отправить"
+                                                    class="btn btn-primary"/>
                                         </div>
-                                    </t>
-                                </templates>
-                            </kanban>
-                        </field>
+                                        <field name="chat_message_ids" readonly="1"
+                                               nolabel="1">
+                                            <kanban create="false" delete="false"
+                                                    edit="false">
+                                                <field name="role"/>
+                                                <field name="content"/>
+                                                <field name="create_date"/>
+                                                <templates>
+                                                    <t t-name="kanban-box">
+                                                        <div t-attf-class="p-3 mb-2 rounded #{record.role.raw_value == 'assistant' ? 'bg-light border' : 'bg-primary-subtle'}">
+                                                            <div class="d-flex justify-content-between mb-1">
+                                                                <strong t-esc="record.role.value"/>
+                                                                <span class="text-muted small"
+                                                                      t-esc="record.create_date.value"/>
+                                                            </div>
+                                                            <div t-esc="record.content.value"/>
+                                                        </div>
+                                                    </t>
+                                                </templates>
+                                            </kanban>
+                                        </field>
+                                    </div>
+                                </page>
+
+                                <!-- Вкладка: Настройки кампании -->
+                                <page string="Настройки" name="settings">
+                                    <group>
+                                        <field name="name"/>
+                                        <field name="user_id" groups="base.group_system"/>
+                                        <field name="company_id"
+                                               groups="base.group_multi_company"/>
+                                    </group>
+                                </page>
+
+                            </notebook>
+                        </div>
+
                     </div>
                 </sheet>
                 <div class="oe_chatter">

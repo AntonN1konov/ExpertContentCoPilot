@@ -4,7 +4,7 @@
         <field name="name">ecc.agent.trace.tree</field>
         <field name="model">ecc.agent.trace</field>
         <field name="arch" type="xml">
-            <tree string="Трассы агента">
+            <tree string="Технический журнал помощника">
                 <field name="create_date"/>
                 <field name="name"/>
                 <field name="release_id"/>
@@ -18,7 +18,7 @@
         <field name="name">ecc.agent.trace.form</field>
         <field name="model">ecc.agent.trace</field>
         <field name="arch" type="xml">
-            <form string="Трасса агента">
+            <form string="Технический журнал помощника">
                 <sheet>
                     <group>
                         <field name="name"/>

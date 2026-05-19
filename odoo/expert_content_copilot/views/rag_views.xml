@@ -4,7 +4,7 @@
         <field name="name">ecc.rag.chunk.tree</field>
         <field name="model">ecc.rag.chunk</field>
         <field name="arch" type="xml">
-            <tree string="RAG-чанки">
+            <tree string="Технический контекст помощника">
                 <field name="release_id"/>
                 <field name="material_id"/>
                 <field name="sequence"/>

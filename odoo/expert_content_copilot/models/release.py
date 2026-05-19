@@ -4,7 +4,7 @@ from odoo import api, fields, models
 
 class EccRelease(models.Model):
     _name = "ecc.release"
-    _description = "Выпуск (контейнер контекста)"
+    _description = "Кампания публикаций"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
     name = fields.Char(string="Название", required=True, tracking=True)
@@ -22,9 +22,10 @@ class EccRelease(models.Model):
         default=lambda self: self.env.company,
         required=True,
     )
-    material_ids = fields.One2many("ecc.material", "release_id", string="Материалы")
+    material_ids = fields.One2many("ecc.material", "release_id", string="Посты")
+    resource_ids = fields.One2many("ecc.resource", "release_id", string="Ресурсы")
     chat_message_ids = fields.One2many("ecc.chat.message", "release_id", string="Сообщения чата")
-    pending_prompt = fields.Text(string="Сообщение ассистенту")
+    pending_prompt = fields.Text(string="Сообщение помощнику")
     material_count = fields.Integer(compute="_compute_material_count")
 
     @api.depends("material_ids")
@@ -36,7 +37,7 @@ class EccRelease(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Материалы",
+            "name": "Посты",
             "res_model": "ecc.material",
             "view_mode": "tree,form",
             "domain": [("release_id", "=", self.id)],
@@ -44,19 +45,19 @@ class EccRelease(models.Model):
         }
 
     def action_agent_demo(self):
-        """Демо агента: создаёт трассу и запускает конвейер без внешнего LLM."""
+        """Техническая проверка помощника для администратора."""
         self.ensure_one()
         Trace = self.env["ecc.agent.trace"]
         trace = Trace.create(
             {
                 "release_id": self.id,
-                "query": "Кратко собери смысл материалов выпуска (демо без LLM).",
+                "query": "Кратко собери смысл постов кампании.",
             }
         )
         trace.run_pipeline(trace.query)
         return {
             "type": "ir.actions.act_window",
-            "name": "Трасса агента",
+            "name": "Технический журнал помощника",
             "res_model": "ecc.agent.trace",
             "res_id": trace.id,
             "view_mode": "form",
@@ -64,7 +65,7 @@ class EccRelease(models.Model):
         }
 
     def action_send_chat_message(self):
-        """Простой мессенджерный UX: сообщение пользователя + ответ ассистента."""
+        """Сообщение пользователя и ответ помощника."""
         self.ensure_one()
         prompt = (self.pending_prompt or "").strip()
         if not prompt:
@@ -91,7 +92,7 @@ class EccRelease(models.Model):
         self.pending_prompt = False
         return {
             "type": "ir.actions.act_window",
-            "name": "Выпуск",
+            "name": "Кампания",
             "res_model": "ecc.release",
             "res_id": self.id,
             "view_mode": "form",
@@ -99,7 +100,7 @@ class EccRelease(models.Model):
         }
 
     def rag_search(self, query, limit=8):
-        """Простой lexical RAG: пересечение токенов запроса с текстом чанков."""
+        """Внутренний поиск по текстам постов."""
         self.ensure_one()
         if not query or not query.strip():
             return self.env["ecc.rag.chunk"]
@@ -115,10 +116,10 @@ class EccRelease(models.Model):
         return self.env["ecc.rag.chunk"].browse(ids)
 
     def build_agent_context(self, user_query, rag_limit=6):
-        """Сборка контекста для LLM: выпуск + топ чанков RAG."""
+        """Сборка контекста для помощника: кампания и релевантные тексты."""
         self.ensure_one()
         chunks = self.rag_search(user_query, limit=rag_limit)
-        parts = [f"Выпуск: {self.name}\n"]
+        parts = [f"Кампания: {self.name}\n"]
         for c in chunks:
             parts.append(f"[{c.material_id.display_name}]\n{c.chunk_text}\n")
         return "\n".join(parts)

@@ -7,11 +7,11 @@ from odoo import fields, models
 
 class EccAgentTrace(models.Model):
     _name = "ecc.agent.trace"
-    _description = "Трасса агента (шаги для отладки и метрик)"
+    _description = "Технический журнал помощника"
     _order = "create_date desc, id desc"
 
     name = fields.Char(string="Сессия", default=lambda self: str(uuid.uuid4())[:8], required=True)
-    release_id = fields.Many2one("ecc.release", string="Выпуск", required=True, ondelete="cascade")
+    release_id = fields.Many2one("ecc.release", string="Кампания", required=True, ondelete="cascade")
     user_id = fields.Many2one("res.users", string="Пользователь", default=lambda self: self.env.user)
     query = fields.Text(string="Запрос пользователя")
     final_answer = fields.Text(string="Итоговый ответ")
@@ -23,7 +23,7 @@ class EccAgentTrace(models.Model):
     duration_ms = fields.Integer(string="Длительность, мс", readonly=True)
 
     def run_pipeline(self, user_query=None):
-        """Упрощённый агент: план → RAG → сборка ответа (без внешнего LLM)."""
+        """Упрощённый помощник: план, контекст и сборка ответа."""
         self.ensure_one()
         q = (user_query or self.query or "").strip()
         t0 = time.perf_counter()
@@ -36,7 +36,7 @@ class EccAgentTrace(models.Model):
                 "sequence": 10,
                 "step_type": "plan",
                 "title": "План",
-                "detail": "Собрать контекст из RAG по запросу пользователя.",
+                "detail": "Собрать контекст по запросу пользователя.",
             }
         )
         ctx = self.release_id.build_agent_context(q)
@@ -45,14 +45,13 @@ class EccAgentTrace(models.Model):
                 "trace_id": self.id,
                 "sequence": 20,
                 "step_type": "rag",
-                "title": "RAG",
+                "title": "Контекст",
                 "detail": ctx[:8000],
             }
         )
-        # Заглушка «LLM»: в проде заменить вызовом HTTP к YandexGPT / OpenAI
         answer = (
-            "[Демо-агент без внешней модели]\n\n"
-            "Контекст собран по выпуску. Ниже фрагмент для будущего промпта:\n\n"
+            "Помощник собрал контекст кампании.\n\n"
+            "Фрагмент для ответа:\n\n"
             f"{ctx[:4000]}"
         )
         Step.create(
@@ -71,12 +70,12 @@ class EccAgentTrace(models.Model):
 
 class EccAgentStep(models.Model):
     _name = "ecc.agent.step"
-    _description = "Шаг агента"
+    _description = "Шаг помощника"
     _order = "trace_id, sequence, id"
 
     trace_id = fields.Many2one(
         "ecc.agent.trace",
-        string="Трасса",
+        string="Технический журнал",
         required=True,
         ondelete="cascade",
     )
@@ -84,9 +83,9 @@ class EccAgentStep(models.Model):
     step_type = fields.Selection(
         [
             ("plan", "План"),
-            ("rag", "RAG"),
+            ("rag", "Контекст"),
             ("tool", "Инструмент"),
-            ("llm", "LLM"),
+            ("llm", "Ответ"),
         ],
         required=True,
     )

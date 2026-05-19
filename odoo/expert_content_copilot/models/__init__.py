@@ -5,3 +5,5 @@ from . import content_version
 from . import rag_chunk
 from . import agent_trace
 from . import chat_message
+from . import vk_config
+from . import resource

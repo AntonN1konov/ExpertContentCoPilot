@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_ecc_vk_scheduled_publish" model="ir.cron">
+        <field name="name">Expert CoPilot: отложенная публикация ВК по дате</field>
+        <field name="model_id" ref="expert_content_copilot.model_ecc_material"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_vk_publish_scheduled()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>
