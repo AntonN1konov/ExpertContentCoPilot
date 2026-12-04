@@ -1,0 +1,43 @@
+# Запуск: docker compose up -d   →   http://localhost:8069
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  odoo:
+    image: odoo:17.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    # Ключи ИИ и прочие настройки берутся из .env (файл необязателен — без него будет демо-режим ИИ)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./odoo:/mnt/extra-addons:ro
+      - ./docker/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./docker/entrypoint.sh:/ecc-entrypoint.sh:ro
+      - odoo-data:/var/lib/odoo
+    entrypoint: ["/bin/bash", "/ecc-entrypoint.sh"]
+
+volumes:
+  db-data:
+  odoo-data:
