@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Демо-данные для показа продукта: салон красоты «Лаванда» (вымышленный).
+  Вход: логин salon, пароль salon.
+-->
+<odoo>
+    <record id="demo_user_salon" model="res.users">
+        <field name="name">Анна, салон красоты «Лаванда»</field>
+        <field name="login">salon</field>
+        <field name="password">salon</field>
+        <field name="email">salon@example.com</field>
+        <field name="lang">ru_RU</field>
+        <field name="tz">Europe/Moscow</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('expert_content_copilot.group_ecc_user')])]"/>
+    </record>
+
+    <record id="base.user_admin" model="res.users">
+        <field name="lang">ru_RU</field>
+        <field name="tz">Europe/Moscow</field>
+    </record>
+
+    <!-- Кампания -->
+    <record id="demo_release_salon" model="ecc.release">
+        <field name="name">Салон «Лаванда»: весенние посты</field>
+        <field name="user_id" ref="demo_user_salon"/>
+        <field name="post_goal">Пригласить на мастер-класс «Укладка за 10 минут» в субботу, 8 мест</field>
+        <field name="post_tone">friendly</field>
+        <field name="post_platform">vk</field>
+    </record>
+
+    <!-- Хранилище: ссылки, идеи, заметки -->
+    <record id="demo_res_coloring" model="ecc.resource">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">10</field>
+        <field name="resource_type">link</field>
+        <field name="name">Статья: окрашивание волос</field>
+        <field name="url">https://ru.wikipedia.org/wiki/Окрашивание_волос</field>
+        <field name="content">Взять в пост: чем стойкая краска отличается от тонирования, почему после окрашивания нужен уход.
+Клиенты часто спрашивают, вредно ли красить волосы — можно сделать пост-ответ.</field>
+    </record>
+
+    <record id="demo_res_balayage" model="ecc.resource">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">20</field>
+        <field name="resource_type">link</field>
+        <field name="name">Статья: балаяж</field>
+        <field name="url">https://ru.wikipedia.org/wiki/Балаяж</field>
+        <field name="content">Балаяж — наш самый популярный запрос весной. Мастер Ольга делает его 3–4 часа.
+Идея: серия «до / после» с фото клиенток (с их согласия).</field>
+    </record>
+
+    <record id="demo_res_styling" model="ecc.resource">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">30</field>
+        <field name="resource_type">link</field>
+        <field name="name">Статья: укладка волос</field>
+        <field name="url">https://ru.wikipedia.org/wiki/Укладка_волос</field>
+        <field name="content">Основа для мастер-класса: укладка феном и брашингом, как сделать объём у корней,
+какие средства нужны дома (термозащита, мусс). Мастер-класс ведёт Ольга, 1,5 часа, группа до 8 человек.</field>
+    </record>
+
+    <record id="demo_res_vk_business" model="ecc.resource">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">40</field>
+        <field name="resource_type">link</field>
+        <field name="name">Статья: маркетинг в социальных сетях</field>
+        <field name="url">https://ru.wikipedia.org/wiki/Маркетинг_в_социальных_сетях</field>
+        <field name="content">Посты в сообществе лучше выпускать регулярно: среда — акции, пятница — работы мастеров.</field>
+    </record>
+
+    <record id="demo_res_prices" model="ecc.resource">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">50</field>
+        <field name="resource_type">idea</field>
+        <field name="name">Прайс и акции весны</field>
+        <field name="content">Женская стрижка — 1800 ₽. Окрашивание в один тон — от 3500 ₽. Балаяж — от 6500 ₽.
+Акция «Среда скидок»: каждую среду −15% на окрашивание.
+Мастер-класс «Укладка за 10 минут» — 1500 ₽, в субботу в 12:00, 8 мест, запись в личных сообщениях группы.
+Адрес: ул. Садовая, 12 (вход со двора). Телефон для записи: +7 900 000-00-00.</field>
+    </record>
+
+    <!-- Загрузка текста по ссылкам (если при установке есть интернет; иначе останется ошибка и заметка) -->
+    <function model="ecc.resource" name="_fetch_link"
+              eval="[[ref('demo_res_coloring'), ref('demo_res_balayage'), ref('demo_res_styling'), ref('demo_res_vk_business')]]"/>
+
+    <!-- Посты -->
+    <record id="demo_post_masterclass" model="ecc.material">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">10</field>
+        <field name="name">Мастер-класс «Укладка за 10 минут»</field>
+        <field name="material_type">note</field>
+        <field name="status">draft</field>
+        <field name="channel">ВКонтакте</field>
+        <field name="publish_date" eval="(DateTime.today() + relativedelta(days=1, weekday=4)).strftime('%Y-%m-%d')"/>
+        <field name="note_text">Утро, 10 минут до выхода — и волосы снова «не лежат»? Знакомо 💇‍♀️
+
+В эту субботу в 12:00 мастер Ольга покажет, как сделать укладку с объёмом у корней всего за 10 минут — феном и брашингом, без сложных инструментов.
+
+На мастер-классе:
+— разберём, какие средства действительно нужны дома (термозащита, мусс);
+— потренируемся на своих волосах под присмотром мастера;
+— ответим на все вопросы про уход.
+
+Группа маленькая — всего 8 мест, чтобы Ольга успела подойти к каждой. Стоимость — 1500 ₽.
+
+Записывайтесь в личных сообщениях группы! Ждём вас по адресу: ул. Садовая, 12 (вход со двора).
+
+#салонлаванда #укладка #мастеркласс #красотарядом</field>
+    </record>
+
+    <record id="demo_post_wednesday" model="ecc.material">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">20</field>
+        <field name="name">Среда скидок: −15% на окрашивание</field>
+        <field name="material_type">note</field>
+        <field name="status">ready</field>
+        <field name="channel">ВКонтакте</field>
+        <field name="publish_date" eval="(DateTime.today() + relativedelta(days=1, weekday=2)).strftime('%Y-%m-%d')"/>
+        <field name="vk_schedule_wall_publish" eval="True"/>
+        <field name="repeat_weekly" eval="True"/>
+        <field name="note_text">Сегодня среда — а значит, день скидок в «Лаванде»! 💜
+
+Только по средам −15% на любое окрашивание: от освежения цвета в один тон до балаяжа.
+Окрашивание в один тон — от 3500 ₽, балаяж — от 6500 ₽ (до скидки).
+
+Запишитесь на ближайшую среду в личных сообщениях группы или по телефону +7 900 000-00-00.
+
+#салонлаванда #средаскидок #окрашивание #балаяж</field>
+    </record>
+
+    <record id="demo_post_balayage_idea" model="ecc.material">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="sequence">30</field>
+        <field name="name">Идея: «до / после» балаяжа</field>
+        <field name="material_type">note</field>
+        <field name="status">idea</field>
+        <field name="note_text">Серия фото работ Ольги: балаяж до и после, с коротким рассказом клиентки. Попросить согласие на фото.</field>
+    </record>
+
+    <function model="ecc.material" name="action_create_version"
+              eval="[[ref('demo_post_masterclass')], 'Черновик от ИИ']"/>
+
+    <!-- Пример диалога с помощником -->
+    <record id="demo_chat_1" model="ecc.chat.message">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="user_id" ref="demo_user_salon"/>
+        <field name="role">user</field>
+        <field name="content">Придумай 3 идеи постов на неделю по моим материалам</field>
+    </record>
+    <record id="demo_chat_2" model="ecc.chat.message">
+        <field name="release_id" ref="demo_release_salon"/>
+        <field name="user_id" ref="demo_user_salon"/>
+        <field name="role">assistant</field>
+        <field name="content">Вот три идеи на основе вашего хранилища:
+
+1. Понедельник — «Вредно ли красить волосы?»: короткий ответ на частый вопрос клиентов и совет по уходу после окрашивания.
+2. Среда — «Среда скидок»: −15% на окрашивание, с примерами цен (в один тон от 3500 ₽, балаяж от 6500 ₽).
+3. Пятница — «До / после балаяжа» от мастера Ольги с рассказом клиентки.
+
+Хотите, напишу черновик любого из них?</field>
+    </record>
+</odoo>

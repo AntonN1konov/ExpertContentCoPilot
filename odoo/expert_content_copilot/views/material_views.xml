@@ -93,6 +93,19 @@
         </field>
     </record>
 
+    <record id="view_ecc_material_calendar" model="ir.ui.view">
+        <field name="name">ecc.material.calendar</field>
+        <field name="model">ecc.material</field>
+        <field name="arch" type="xml">
+            <calendar string="Календарь публикаций" date_start="publish_date" color="release_id"
+                      mode="month" quick_create="false" event_open_popup="false">
+                <field name="status"/>
+                <field name="vk_schedule_wall_publish"/>
+                <field name="repeat_weekly"/>
+            </calendar>
+        </field>
+    </record>
+
     <record id="view_ecc_material_form" model="ir.ui.view">
         <field name="name">ecc.material.form</field>
         <field name="model">ecc.material</field>
@@ -100,15 +113,18 @@
             <form string="Пост">
                 <header>
                     <button name="action_publish_vk_community" type="object"
-                            string="Опубликовать в VK" class="btn-primary"/>
+                            string="Опубликовать в VK сейчас" class="btn-primary"
+                            invisible="vk_wall_post_id"
+                            confirm="Опубликовать пост на стене сообщества ВКонтакте прямо сейчас?"/>
                     <button name="action_create_version" type="object"
-                            string="Сохранить черновик" class="btn-secondary"
-                            title="Сохранить копию текста на случай отката (для опытных пользователей)"/>
+                            string="Сохранить версию" class="btn-secondary"
+                            title="Сохранить копию текста, чтобы потом можно было откатиться"/>
                     <field name="status" widget="statusbar"
                            statusbar_visible="idea,draft,ready,published"/>
                 </header>
                 <sheet class="ecc_material_sheet">
                     <field name="material_type" invisible="1"/>
+                    <field name="vk_wall_post_id" invisible="1"/>
                     <div class="oe_title mb-3">
                         <label for="name" string="Заголовок"/>
                         <h1>
@@ -117,8 +133,9 @@
                         </h1>
                     </div>
                     <div class="alert alert-light border mb-3" role="status">
-                        Напишите текст в большом поле ниже. При необходимости добавьте ссылку или картинку.
-                        Готово — нажмите <strong>Опубликовать в VK</strong> вверху.
+                        Отредактируйте текст (черновик можно получить от ИИ во вкладке кампании «ИИ-помощник»).
+                        Когда пост готов — переведите его в статус <strong>Готово</strong> и либо опубликуйте сразу,
+                        либо укажите дату и включите публикацию по расписанию.
                     </div>
                     <group string="Текст поста" class="ecc_field_block">
                         <field name="note_text" nolabel="1" colspan="2"
@@ -135,19 +152,23 @@
                         <field name="publish_date"/>
                         <field name="vk_schedule_wall_publish"
                                string="Отправить в VK в дату публикации (по расписанию)"/>
+                        <field name="repeat_weekly" invisible="not vk_schedule_wall_publish"/>
+                        <field name="channel"/>
                     </group>
                     <group string="Уже опубликовано во VK"
                            invisible="not vk_wall_post_id">
                         <field name="vk_wall_url" readonly="1" widget="url"
                                string="Ссылка на пост"/>
                         <field name="vk_published_at" readonly="1"/>
-                        <field name="vk_publish_error" readonly="1"
-                               invisible="not vk_publish_error"/>
                     </group>
+                    <div class="alert alert-danger" role="alert" invisible="not vk_publish_error">
+                        <strong>Последняя ошибка публикации ВК:</strong>
+                        <field name="vk_publish_error" readonly="1"/>
+                    </div>
                     <notebook groups="base.group_system">
                         <page string="История сохранённых версий">
                             <p class="text-muted">
-                                Сюда попадают снимки поста после кнопки «Сохранить черновик».
+                                Сюда попадают снимки поста после кнопки «Сохранить версию» и черновики от ИИ.
                                 Обычным пользователям этот раздел не нужен.
                             </p>
                             <field name="version_ids">

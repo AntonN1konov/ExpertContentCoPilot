@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Expert Content CoPilot",
-    "summary": "AI-ассистент для экспертного контента с планированием и публикацией во ВКонтакте",
-    "version": "17.0.3.1.0",
+    "summary": "Хранилище идей, ИИ-помощник (YandexGPT / Gemini) и публикация постов во ВКонтакте по расписанию",
+    "version": "17.0.4.0.0",
     "category": "Productivity",
     "author": "ExpertContentCoPilot",
     "license": "LGPL-3",
@@ -21,6 +21,9 @@
         "views/rag_views.xml",
         "views/agent_views.xml",
         "views/menus.xml",
+    ],
+    "demo": [
+        "demo/demo_data.xml",
     ],
     "assets": {
         "web.assets_backend": [

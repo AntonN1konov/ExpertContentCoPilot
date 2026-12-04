@@ -9,7 +9,13 @@
     <record id="action_ecc_material" model="ir.actions.act_window">
         <field name="name">Посты</field>
         <field name="res_model">ecc.material</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,tree,calendar,form</field>
+    </record>
+
+    <record id="action_ecc_material_calendar" model="ir.actions.act_window">
+        <field name="name">Календарь публикаций</field>
+        <field name="res_model">ecc.material</field>
+        <field name="view_mode">calendar,tree,form</field>
     </record>
 
     <record id="action_ecc_content_version" model="ir.actions.act_window">
@@ -30,8 +36,14 @@
     <menuitem id="menu_ecc_release" name="Кампании" parent="menu_ecc_root"
               action="action_ecc_release" sequence="10"/>
 
+    <menuitem id="menu_ecc_resource" name="Хранилище" parent="menu_ecc_root"
+              action="action_ecc_resource" sequence="15"/>
+
     <menuitem id="menu_ecc_material" name="Посты" parent="menu_ecc_root"
               action="action_ecc_material" sequence="20"/>
+
+    <menuitem id="menu_ecc_calendar" name="Календарь публикаций" parent="menu_ecc_root"
+              action="action_ecc_material_calendar" sequence="25"/>
 
     <menuitem id="menu_ecc_versions" name="История правок" parent="menu_ecc_root"
               action="action_ecc_content_version" sequence="30"

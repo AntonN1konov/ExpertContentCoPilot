@@ -50,3 +50,18 @@
     background: #e5e7eb;
     color: #374151;
 }
+
+.o_form_view .ecc_chat_list .o_kanban_renderer {
+    display: block !important;
+}
+
+.o_form_view .ecc_chat_list .o_kanban_record {
+    width: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.o_form_view .ecc_generate_box {
+    background: #f8fafc;
+}

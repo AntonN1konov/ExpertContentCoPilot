@@ -19,6 +19,13 @@
         <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
     </record>
 
+    <record id="rule_ecc_resource_owner" model="ir.rule">
+        <field name="name">ECC: хранилище по владельцу кампании</field>
+        <field name="model_id" ref="model_ecc_resource"/>
+        <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
     <record id="rule_ecc_version_owner" model="ir.rule">
         <field name="name">ECC: история правок по владельцу кампании</field>
         <field name="model_id" ref="model_ecc_content_version"/>
@@ -52,5 +59,55 @@
         <field name="model_id" ref="model_ecc_chat_message"/>
         <field name="domain_force">[("release_id.user_id", "=", user.id)]</field>
         <field name="groups" eval="[(4, ref('group_ecc_user'))]"/>
+    </record>
+
+    <!-- Администратор видит данные всех пользователей (для поддержки и проверки) -->
+    <record id="rule_ecc_release_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_release)</field>
+        <field name="model_id" ref="model_ecc_release"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_material_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_material)</field>
+        <field name="model_id" ref="model_ecc_material"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_resource_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_resource)</field>
+        <field name="model_id" ref="model_ecc_resource"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_content_version_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_content_version)</field>
+        <field name="model_id" ref="model_ecc_content_version"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_rag_chunk_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_rag_chunk)</field>
+        <field name="model_id" ref="model_ecc_rag_chunk"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_agent_trace_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_agent_trace)</field>
+        <field name="model_id" ref="model_ecc_agent_trace"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_agent_step_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_agent_step)</field>
+        <field name="model_id" ref="model_ecc_agent_step"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_ecc_chat_message_admin_all" model="ir.rule">
+        <field name="name">ECC: администратор видит всё (ecc_chat_message)</field>
+        <field name="model_id" ref="model_ecc_chat_message"/>
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
     </record>
 </odoo>

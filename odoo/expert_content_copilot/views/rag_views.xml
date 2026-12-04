@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <tree string="Технический контекст помощника">
                 <field name="release_id"/>
-                <field name="material_id"/>
+                <field name="source_name"/>
                 <field name="sequence"/>
                 <field name="chunk_text"/>
             </tree>

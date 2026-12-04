@@ -1,16 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_ecc_resource_search" model="ir.ui.view">
+        <field name="name">ecc.resource.search</field>
+        <field name="model">ecc.resource</field>
+        <field name="arch" type="xml">
+            <search string="Хранилище">
+                <field name="name"/>
+                <field name="url"/>
+                <field name="fetched_text" string="Текст"/>
+                <field name="release_id"/>
+                <filter string="Ссылки" name="filter_link" domain="[('resource_type','=','link')]"/>
+                <filter string="Идеи" name="filter_idea" domain="[('resource_type','=','idea')]"/>
+                <group expand="0" string="Группировать по">
+                    <filter string="Кампания" name="group_release" context="{'group_by': 'release_id'}"/>
+                    <filter string="Тип" name="group_type" context="{'group_by': 'resource_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="view_ecc_resource_tree" model="ir.ui.view">
         <field name="name">ecc.resource.tree</field>
         <field name="model">ecc.resource</field>
         <field name="arch" type="xml">
-            <tree string="Ресурсы"
-                  decoration-info="resource_type == 'idea'"
-                  decoration-success="resource_type == 'text'"
-                  decoration-warning="resource_type == 'image'"
-                  decoration-primary="resource_type == 'document'">
+            <tree string="Хранилище"
+                  decoration-info="resource_type == 'link'"
+                  decoration-success="resource_type == 'idea'">
                 <field name="resource_type" widget="badge"/>
                 <field name="name"/>
+                <field name="url" widget="url" optional="show"/>
                 <field name="release_id"/>
                 <field name="attachment_id" optional="hide"/>
             </tree>
@@ -21,25 +39,47 @@
         <field name="name">ecc.resource.form</field>
         <field name="model">ecc.resource</field>
         <field name="arch" type="xml">
-            <form string="Ресурс">
+            <form string="Материал хранилища">
+                <header>
+                    <button name="action_fetch_link" type="object" string="Загрузить текст по ссылке"
+                            icon="fa-download" class="btn-secondary"
+                            invisible="resource_type != 'link' or not url"/>
+                </header>
                 <sheet class="ecc_resource_sheet">
                     <div class="oe_title">
+                        <label for="name" string="Название"/>
                         <h1>
                             <field name="name" class="ecc_input_box"
-                                   placeholder="Название идеи или файла..."/>
+                                   placeholder="Название (для ссылки заполнится автоматически)"/>
                         </h1>
                     </div>
-                    <group string="Тип и файл" class="ecc_field_block">
-                        <field name="resource_type"/>
-                        <field name="release_id"/>
-                        <field name="attachment_id" string="Файл"
-                               invisible="resource_type not in ('image', 'document')"/>
+                    <group class="ecc_field_block">
+                        <group>
+                            <field name="resource_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="release_id"/>
+                        </group>
+                        <group>
+                            <field name="url" widget="url" class="ecc_input_box"
+                                   placeholder="https://… — статья, видео, пост конкурента"
+                                   invisible="resource_type != 'link'"/>
+                            <field name="attachment_id" string="Файл"
+                                   invisible="resource_type not in ('image', 'document')"/>
+                        </group>
                     </group>
-                    <group string="Текст или идея" class="ecc_field_block"
-                           invisible="resource_type not in ('idea', 'text')">
+                    <div class="alert alert-warning" role="alert" invisible="not fetch_error">
+                        <field name="fetch_error" readonly="1"/>
+                        — текст страницы не загрузился. Вставьте главное из статьи вручную в поле ниже,
+                        ИИ прочитает его так же.
+                    </div>
+                    <group string="Текст ссылки (его читает ИИ)" class="ecc_field_block"
+                           invisible="resource_type != 'link'">
+                        <field name="fetched_text" nolabel="1" colspan="2" class="ecc_big_text"
+                               placeholder="Заполнится автоматически после сохранения ссылки"/>
+                    </group>
+                    <group string="Заметка" class="ecc_field_block">
                         <field name="content" nolabel="1" colspan="2"
                                class="ecc_big_text"
-                               placeholder="Запишите идею, заметку или черновик текста..."/>
+                               placeholder="Ваши мысли: чем полезен материал, что взять в пост, цены, даты…"/>
                     </group>
                 </sheet>
             </form>
@@ -47,8 +87,12 @@
     </record>
 
     <record id="action_ecc_resource" model="ir.actions.act_window">
-        <field name="name">Ресурсы</field>
+        <field name="name">Хранилище материалов</field>
         <field name="res_model">ecc.resource</field>
         <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Добавьте первый материал</p>
+            <p>Ссылки на статьи и видео, заметки и идеи — всё, из чего ИИ-помощник будет делать посты.</p>
+        </field>
     </record>
 </odoo>
