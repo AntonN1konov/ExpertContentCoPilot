@@ -7,3 +7,4 @@ from . import agent_trace
 from . import chat_message
 from . import vk_config
 from . import resource
+from . import llm_client
