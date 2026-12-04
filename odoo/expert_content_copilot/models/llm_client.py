@@ -131,7 +131,7 @@ def chat(env, messages, temperature=None, max_tokens=None):
         detail = e.read().decode("utf-8", errors="replace")[:500]
         _logger.warning("ECC LLM %s HTTP %s: %s", cfg["provider"], e.code, detail)
         hint = ""
-        if e.code in (401, 403):
+        if e.code in (401, 403) or (e.code == 400 and "api key" in detail.lower()):
             hint = " Проверьте ключ API (и folder ID для YandexGPT) в .env."
         elif e.code == 404:
             hint = " Проверьте имя модели в .env."

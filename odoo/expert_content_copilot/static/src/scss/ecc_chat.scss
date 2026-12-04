@@ -42,8 +42,9 @@
 }
 
 .o_form_view .ecc_msg_assistant {
-    background: #ffffff;
+    background: #f1f3f5;
     color: #111827;
+    border: 1px solid #e2e6ea;
 }
 
 .o_form_view .ecc_msg_system {
@@ -64,4 +65,16 @@
 
 .o_form_view .ecc_generate_box {
     background: #f8fafc;
+}
+
+// В Odoo 17 корневой элемент шаблона карточки получает рамку карточки — убираем её для «пузырей» чата
+.o_form_view .ecc_chat_list .o_kanban_renderer,
+.o_form_view .ecc_chat_list .ecc_msg_wrap {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.o_form_view .ecc_chat_list .ecc_msg_wrap {
+    padding: 4px 0 !important;
 }

@@ -5,7 +5,7 @@ from odoo import fields, models
 class EccChatMessage(models.Model):
     _name = "ecc.chat.message"
     _description = "Сообщение помощника в кампании"
-    _order = "create_date asc, id asc"
+    _order = "id desc"  # новые сообщения сверху, сразу под полем ввода
 
     release_id = fields.Many2one(
         "ecc.release",

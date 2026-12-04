@@ -138,7 +138,7 @@
     </record>
 
     <function model="ecc.material" name="action_create_version"
-              eval="[[ref('demo_post_masterclass')], 'Черновик от ИИ']"/>
+              eval="[[ref('demo_post_masterclass')], 'Пример черновика (демо)']"/>
 
     <!-- Пример диалога с помощником -->
     <record id="demo_chat_1" model="ecc.chat.message">
