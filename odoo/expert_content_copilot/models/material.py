@@ -8,31 +8,11 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from . import vk_wall
+from .rag_chunk import split_text_chunks
 
 _logger = logging.getLogger(__name__)
 
 _MAX_VK_PHOTO_BYTES = 50 * 1024 * 1024
-
-
-
-def _split_text_chunks(text, max_chars=1200, overlap=100):
-    if not text:
-        return []
-    text = text.strip()
-    if not text:
-        return []
-    chunks = []
-    start = 0
-    n = len(text)
-    while start < n:
-        end = min(start + max_chars, n)
-        piece = text[start:end].strip()
-        if piece:
-            chunks.append(piece)
-        if end >= n:
-            break
-        start = max(end - overlap, start + 1)
-    return chunks
 
 
 class EccMaterial(models.Model):
@@ -83,6 +63,12 @@ class EccMaterial(models.Model):
         default=False,
         help="При включении и заполненной «Дата публикации» запись отправится на стену сообщества не раньше этой "
         "(по времени выполнения службы Cron в Odoo). Статус: «Готово» или «Опубликовано».",
+    )
+    repeat_weekly = fields.Boolean(
+        string="Повторять каждую неделю",
+        default=False,
+        help="После публикации в ВК автоматически создаётся такой же пост на ту же дату через неделю "
+        "(например, «каждую среду — пост со скидками»).",
     )
     vk_wall_post_id = fields.Char(string="ID поста ВК", readonly=True, copy=False)
     vk_wall_url = fields.Char(string="Ссылка на пост ВК", compute="_compute_vk_wall_url", store=False)
@@ -204,10 +190,29 @@ class EccMaterial(models.Model):
                 rec.message_post(
                     body=_("Опубликовано на стене сообщества ВКонтакте (%s). post_id=%s.") % (parts_log, post_id)
                 )
+                if rec.repeat_weekly:
+                    rec._create_next_weekly()
             except ValueError as e:
                 rec.write({"vk_publish_error": str(e)})
                 raise UserError(str(e)) from e
         return True
+
+    def _create_next_weekly(self):
+        """Копия поста на следующую неделю — для регулярных рубрик."""
+        self.ensure_one()
+        base = self.publish_date or fields.Date.context_today(self)
+        nxt = self.copy(
+            {
+                "name": self.name,
+                "publish_date": fields.Date.add(base, days=7),
+                "status": "ready",
+                "vk_schedule_wall_publish": True,
+                "repeat_weekly": True,
+            }
+        )
+        self.repeat_weekly = False  # повтор «переезжает» на новую запись
+        self.message_post(body=_("Следующий выпуск рубрики запланирован на %s.") % nxt.publish_date)
+        return nxt
 
     @api.model
     def cron_vk_publish_scheduled(self):
@@ -266,7 +271,7 @@ class EccMaterial(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
-        if {"note_text", "link_url", "attachment_id", "material_type"} & set(vals):
+        if {"name", "note_text", "link_url", "attachment_id", "material_type"} & set(vals):
             self.action_reindex_rag()
         return result
 
@@ -275,12 +280,12 @@ class EccMaterial(models.Model):
         for rec in self:
             Chunk.search([("material_id", "=", rec.id)]).unlink()
             texts = []
-            if rec.material_type == "note" and rec.note_text:
-                texts.extend(_split_text_chunks(rec.note_text))
-            if rec.material_type == "link" and rec.link_url:
-                texts.append(f"Ссылка: {rec.link_url}")
-            if rec.material_type == "file" and rec.attachment_id:
-                texts.append(f"Файл: {rec.attachment_id.name}")
+            for piece in split_text_chunks(rec.note_text):
+                texts.append(f"Пост «{rec.name}»:\n{piece}")
+            if rec.link_url:
+                texts.append(f"Пост «{rec.name}», ссылка: {rec.link_url}")
+            if rec.attachment_id:
+                texts.append(f"Пост «{rec.name}», файл: {rec.attachment_id.name}")
             seq = 10
             for t in texts:
                 Chunk.create(
