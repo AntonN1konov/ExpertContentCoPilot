@@ -208,8 +208,8 @@ __marimo__/
 
 # ExpertContentCoPilot local
 node_modules/
-frontend/dist/
-backend/.venv/
-backend/uploads/
-backend/expert_content.db
-backend/.env
+legacy/frontend/dist/
+legacy/backend/.venv/
+legacy/backend/uploads/
+legacy/backend/expert_content.db
+legacy/backend/.env
