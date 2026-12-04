@@ -40,7 +40,7 @@ class EccRelease(models.Model):
         required=True,
     )
     material_ids = fields.One2many("ecc.material", "release_id", string="Посты")
-    resource_ids = fields.One2many("ecc.resource", "release_id", string="Ресурсы")
+    resource_ids = fields.One2many("ecc.resource", "release_id", string="Материалы хранилища")
     chat_message_ids = fields.One2many("ecc.chat.message", "release_id", string="Сообщения чата")
     pending_prompt = fields.Text(string="Сообщение помощнику")
     material_count = fields.Integer(compute="_compute_material_count")
